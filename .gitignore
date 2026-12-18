@@ -9,3 +9,5 @@ dist/
 *.docx
 !sample-documents/original.pdf
 !sample-documents/revised.pdf
+!sample-documents/handbook-original.pdf
+!sample-documents/handbook-revised.pdf

@@ -20,3 +20,7 @@ mark { position:absolute; mix-blend-mode:multiply; border-radius:2px }
 ins,del { padding:3px 8px; border-radius:4px }
 ins { text-decoration:none }
 @media(max-width:600px){.pair{grid-template-columns:100%}}
+.controls { display:flex; gap:6px; align-items:center }
+.controls button,select { width:auto; padding:0 12px; font:inherit; height:36px; background:white; border:1px solid #ced9db; border-radius:8px }
+a { color:#17685f; font-size:13px; text-transform:none }
+del,ins { line-height:1.8; box-decoration-break:clone }

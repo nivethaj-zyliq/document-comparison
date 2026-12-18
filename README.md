@@ -1,6 +1,6 @@
 # Document comparison
 
-This local prototype compares two fictional, single-page service agreements. The Reporting clause changes from “monthly” to “weekly”. FastAPI uses pdfplumber to extract word positions and Python’s SequenceMatcher to identify edits. React draws highlights over PDF.js previews using fractions of the page dimensions.
+This local prototype compares two 20-page fictional operations handbooks, pairing pages by number. There are 17 edits. Pages 4, 10 and 15 are unchanged. FastAPI uses pdfplumber to extract word positions and Python’s SequenceMatcher to identify edits. React draws highlights over PDF.js previews using fractions of the page dimensions.
 
 ## Run locally
 
@@ -24,7 +24,7 @@ In a second terminal at the repository root, start the frontend.
 npm run dev --prefix frontend -- --host 127.0.0.1
 ```
 
-Open [the local preview](http://127.0.0.1:5173). Vite forwards API requests to port 8000. Try zooming in and check that the colored rectangles stay over the two changed words.
+Open [the local preview](http://127.0.0.1:5173). Vite forwards API requests to port 8000. Try Next change on page 3. It skips unchanged page 4 and highlights the deleted sentence on page 5.
 
 ## Verify changes
 
@@ -33,8 +33,8 @@ Open [the local preview](http://127.0.0.1:5173). Vite forwards API requests to p
 npm run build --prefix frontend
 ```
 
-To regenerate the bundled samples, run `.venv/bin/python sample-documents/generate.py`. Keep the two tracked sample files fictional. Never replace them with work documents.
+To regenerate the bundled samples, run `.venv/bin/python sample-documents/handbook.py`. The original one-page fixtures used by the API tests come from `sample-documents/generate.py`. Keep all samples fictional. Never replace them with work documents.
 
 ## Next milestone
 
-Add validated two-file upload and multi-page text comparison. The current demo only reads the bundled PDFs. DOCX, OCR and formatting comparison are unsupported.
+Add validated two-file upload and alignment across page breaks. The current demo only reads the bundled PDFs. DOCX, OCR and formatting comparison are unsupported.
