@@ -1,6 +1,23 @@
 # Document comparison
 
-This local prototype compares two 20-page fictional operations handbooks, pairing pages by number. There are 17 edits. Pages 4, 10 and 15 are unchanged. FastAPI uses pdfplumber to extract word positions and Python’s SequenceMatcher to identify edits. React draws highlights over PDF.js previews using fractions of the page dimensions.
+Review text changes side by side in the original PDF layout. This prototype compares two fictional 20-page handbooks with **17 edits**. Use **Next change** to skip unchanged pages or zoom in to inspect the wording.
+
+## Screenshots
+
+**Page 1 · Replacement** — The response time drops from four hours to two. Red marks the original wording and green marks the revision.
+
+![Original and revised request intake policies with four and two highlighted](docs/screenshots/replacement.jpg)
+
+| Page 3 · Addition | Page 5 · Deletion |
+| --- | --- |
+| The shift log now requires the local time zone. | The instruction to print a receipt is gone. |
+| ![New time zone instruction highlighted in green](docs/screenshots/addition.jpg) | ![Removed receipt instruction highlighted in red](docs/screenshots/deletion.jpg) |
+
+Select any screenshot to enlarge it. You can also open the [original handbook](sample-documents/handbook-original.pdf) and [revised handbook](sample-documents/handbook-revised.pdf).
+
+## How it works
+
+The demo pairs pages by number. FastAPI uses pdfplumber to extract word positions and Python’s SequenceMatcher to identify edits. React draws highlights over PDF.js previews using fractions of the page dimensions.
 
 ## Run locally
 
