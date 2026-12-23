@@ -1,10 +1,12 @@
 # Document comparison
 
-Review text changes side by side in the original PDF layout. This prototype compares two fictional 20-page handbooks with **17 edits**. Use **Next change** to skip unchanged pages or zoom in to inspect the wording.
+Review text changes side by side in the original PDF layout. Choose an original and a revised text-based PDF, then select **Compare PDFs**. The viewer opens with two fictional 20-page handbooks containing **20 edits**. The first four are on page 1.
+
+Use **Previous change** and **Next change** to move one edit at a time. A dark outline marks the active edit. Green indicates additions, red indicates removals, and yellow indicates modified wording. Use the page selector to inspect unchanged pages, or **Reset to sample** to clear both file selections.
 
 ## Screenshots
 
-**Page 1 · Replacement** — The response time drops from four hours to two. Red marks the original wording and green marks the revision.
+**Page 1 · Replacement** — The response time drops from four hours to two. Change 3 of 20 is highlighted in yellow in both PDFs.
 
 ![Original and revised request intake policies with four and two highlighted](docs/screenshots/replacement.jpg)
 
@@ -17,9 +19,27 @@ Select any screenshot to enlarge it. You can also open the [original handbook](s
 
 ## How it works
 
-The demo pairs pages by number. FastAPI uses pdfplumber to extract word positions and Python’s SequenceMatcher to identify edits. React draws highlights over PDF.js previews using fractions of the page dimensions.
+FastAPI extracts visible words and coordinates with pdfplumber. RapidFuzz finds the longest common subsequence of words across the two documents. Whitespace and page breaks alone do not count as edits. Each contiguous span of changed words counts as one difference, split across pages when needed. PDF.js renders the selected pages locally. The two page numbers may differ after a page insertion.
 
-## Run locally
+The local API accepts multipart fields named `original` and `revised` at `POST /api/compare`. It returns page counts and ordered changes with IDs, types, text and page-relative word boxes. Open [API documentation](http://127.0.0.1:8000/docs) while the backend is running.
+
+### File handling and limits
+
+Use trusted, text-based PDFs. By default each upload is limited to 10 MB, 50 pages and 50,000 words. Set `MAX_FILE_MB` and `MAX_PAGES` in the API environment to adjust the first two limits. FastAPI may temporarily spool files to disk and closes the uploads after the request. The app does not save comparisons. Keep work documents outside this public repository.
+
+Encrypted documents and files without selectable text are rejected. Image-only regions, formatting changes and blank page insertions are not text edits. Multiple columns, repeated passages and unusual font encodings can affect reading order or alignment.
+
+## Run with Docker Compose
+
+With Docker Desktop running, stop any local servers occupying ports 5173 and 8000. From the repository root, run
+
+```sh
+docker compose up --build
+```
+
+Open [the comparison viewer](http://127.0.0.1:5173). The frontend starts after the backend health check passes. Both host ports are bound to loopback. Stop the services with `docker compose down` from the repository root. Rebuild after changing code. This configuration runs a development server for local use.
+
+## Run without Docker
 
 Use Node.js 24 and Python 3.9–3.12. From the repository root, set up both environments once.
 
@@ -54,4 +74,4 @@ To regenerate the bundled samples, run `.venv/bin/python sample-documents/handbo
 
 ## Next milestone
 
-Add validated two-file upload and alignment across page breaks. The current demo only reads the bundled PDFs. DOCX, OCR and formatting comparison are unsupported.
+Add synchronized scrolling and DOCX conversion. OCR and formatting comparison remain outside the current scope.

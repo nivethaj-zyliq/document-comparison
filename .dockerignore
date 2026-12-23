@@ -1,0 +1,9 @@
+**
+!backend/
+!backend/*.py
+!backend/requirements.txt
+!sample-documents/
+!sample-documents/original.pdf
+!sample-documents/revised.pdf
+!sample-documents/handbook-original.pdf
+!sample-documents/handbook-revised.pdf

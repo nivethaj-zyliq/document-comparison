@@ -92,6 +92,9 @@ for version in ("original", "revised"):
         block(501, title, "Times-Bold", 30)
         block(472, "Responsible team   /   " + owner, "Helvetica", 12)
         label(416, "PROCEDURE")
+        if i == 1 and version == "revised":
+            process = process.replace("preferred contact", "preferred business contact").replace("existing ", "")
+            example = example.replace("first ticket", "original ticket")
         bottom = block(390, process)
         assert bottom > 294
         pdf.setFillColor("#EDF5F3")
