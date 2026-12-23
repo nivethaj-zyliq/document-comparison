@@ -6,6 +6,10 @@ Use **Previous change** and **Next change** to move one edit at a time. A dark o
 
 ## Screenshots
 
+**Four edits on page 1** — Select **Next change** three times from the first edit. The counter advances to **4 of 20** while both previews stay on page 1. The revised text adds “business”, removes “existing”, changes “four” to “two” and replaces “first” with “original”.
+
+![Page 1 showing all four edits with the fourth selected in the Example section](docs/screenshots/same-page.jpg)
+
 **Page 1 · Replacement** — The response time drops from four hours to two. Change 3 of 20 is highlighted in yellow in both PDFs.
 
 ![Original and revised request intake policies with four and two highlighted](docs/screenshots/replacement.jpg)
