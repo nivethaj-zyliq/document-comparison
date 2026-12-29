@@ -1,3 +1,5 @@
+from base64 import b64encode
+from io import BytesIO
 from functools import lru_cache
 from pathlib import Path
 from typing import Literal
@@ -5,6 +7,7 @@ from typing import Literal
 from fastapi import FastAPI, HTTPException, Request, UploadFile
 from fastapi.responses import FileResponse, JSONResponse
 
+from .docx import convert
 from .compare import MAX_BYTES, MAX_PAGES, compare
 
 app = FastAPI()
@@ -72,8 +75,20 @@ def handbook():
 def compare_uploads(original: UploadFile, revised: UploadFile):
     # FastAPI owns and closes both spooled files at the end of the request.
     for label, upload in (("Original", original), ("Revised", revised)):
-        if not (upload.filename or "").lower().endswith(".pdf"):
-            raise HTTPException(415, f"{label} must be a PDF file.")
+        if not (upload.filename or "").lower().endswith((".pdf", ".docx")):
+            raise HTTPException(415, f"{label} must be a PDF or DOCX file.")
         if upload.size and upload.size > MAX_BYTES:
             raise HTTPException(413, f"{label} exceeds {MAX_BYTES // 1048576} MB.")
-    return compare(original.file, revised.file)
+    streams = []
+    previews = {}
+    for side, upload in (("original", original), ("revised", revised)):
+        if upload.filename.lower().endswith(".docx"):
+            pdf = convert(upload.file, side.capitalize())
+            streams.append(BytesIO(pdf))
+            previews[side] = b64encode(pdf).decode("ascii")
+        else:
+            streams.append(upload.file)
+    result = compare(*streams)
+    if previews:
+        result["previews"] = previews
+    return result

@@ -354,7 +354,7 @@ function App() {
       })
       .then(setSample)
       .catch(() =>
-        setError('Sample unavailable. Check the API or try your own PDFs.'),
+        setError('Sample unavailable. Check the API or try your own files.'),
       )
   }, [])
 
@@ -363,8 +363,8 @@ function App() {
     if (!original || !revised) return
     const body = new FormData()
     for (const file of [original, revised]) {
-      if (!/\.pdf$/i.test(file.name) || !file.size)
-        return setError('Select two non-empty PDF files.')
+      if (!/\.(pdf|docx)$/i.test(file.name) || !file.size)
+        return setError('Select two non-empty PDF or DOCX files.')
       if (sample && file.size > sample.maxBytes)
         return setError(
           'Each PDF must be at most ' + sample.maxBytes / 1048576 + ' MB.',
@@ -381,11 +381,26 @@ function App() {
         setError(
           typeof data.detail === 'string'
             ? data.detail
-            : 'Please select two valid PDFs.',
+            : 'Please select two valid PDF or DOCX files.',
         )
         return
       }
-      setCustom({ ...data, key: ++reviewId, files: { original, revised } })
+      const { previews, ...result } = data
+      const displayed = { original, revised }
+      for (const side of sides) {
+        if (!previews?.[side]) continue
+        const bytes = Uint8Array.from(atob(previews[side]), (c) =>
+          c.charCodeAt(0),
+        )
+        displayed[side] = new File(
+          [bytes],
+          displayed[side].name.replace(/\.docx$/i, ' (Word preview).pdf'),
+          {
+            type: 'application/pdf',
+          },
+        )
+      }
+      setCustom({ ...result, key: ++reviewId, files: displayed })
     } catch {
       setError(
         'Comparison unavailable. Check that the API is running and retry.',
@@ -398,7 +413,7 @@ function App() {
   return (
     <main>
       <small>
-        PDF REVIEW &nbsp; / &nbsp; {custom ? 'YOUR FILES' : 'SAMPLE FILES'}
+        DOCUMENT REVIEW &nbsp; / &nbsp; {custom ? 'YOUR FILES' : 'SAMPLE FILES'}
       </small>
       <h1>Document comparison</h1>
       <form
@@ -410,11 +425,13 @@ function App() {
       >
         {sides.map((side) => (
           <label key={side}>
-            {side} PDF
+            {side} file
             <input
-              aria-label={side === 'original' ? 'Original PDF' : 'Revised PDF'}
+              aria-label={
+                side === 'original' ? 'Original file' : 'Revised file'
+              }
               type="file"
-              accept=".pdf,application/pdf"
+              accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
               disabled={busy}
               onChange={(e) => {
                 setFiles({ ...files, [side]: e.target.files?.[0] })
@@ -427,7 +444,7 @@ function App() {
           className={s.primary}
           disabled={busy || !files.original || !files.revised}
         >
-          {busy ? 'Comparing…' : 'Compare PDFs'}
+          {busy ? 'Processing…' : 'Compare files'}
         </button>
         <button
           type="button"
@@ -443,14 +460,14 @@ function App() {
         </button>
       </form>
       <p className={s.hint}>
-        Text-based PDFs{' '}
+        PDF or DOCX{' '}
         {sample &&
           '· ' +
             sample.maxPages +
             ' pages and ' +
             sample.maxBytes / 1048576 +
             ' MB per file'}{' '}
-        · Files are processed by the local API.
+        · Word files are converted locally to PDF for preview.
       </p>
       {error && (
         <p role="alert">
