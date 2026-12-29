@@ -96,3 +96,14 @@ def test_upload_streams_close(monkeypatch):
     upload(data, b"invalid")
     assert len(streams) == 4
     assert all(stream.closed for stream in streams)
+
+
+def test_scroll_positions_follow_text_after_page_and_line_insertions():
+    original = pdf("Title", "Alpha\nBravo\nCharlie")
+    revised = pdf("Title", "New page", "Alpha\nExtra line\nBravo\nCharlie")
+    result = upload(original, revised).json()
+    first, middle, last = result["anchors"]["2:3"]
+    assert first[0] == first[1]
+    assert middle[1] > middle[0]
+    assert last[1] > last[0]
+    assert "2:2" not in result["anchors"]

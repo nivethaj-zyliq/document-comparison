@@ -4,6 +4,12 @@ Review text changes side by side in the original PDF layout. Choose an original 
 
 Use **Previous change** and **Next change** to move one edit at a time. A dark outline marks the active edit. Green indicates additions, red indicates removals, and yellow indicates modified wording. Use the page selector to inspect unchanged pages, or **Reset to sample** to clear both file selections.
 
+### Synchronized scrolling
+
+**Sync scrolling** starts enabled. Scroll either PDF to move both previews. The viewer uses matching text lines to keep the current pages aligned after insertions and deletions. When no lines match, it links the relative scroll positions. Zoom in if both pages already fit. Turn sync off to inspect each side separately and turn it back on to follow the last pane you moved.
+
+Scrolling stays within the displayed pages. Use **Next change** or **Previous change** to visit edits on other pages, including edits where the page numbers differ.
+
 ## Screenshots
 
 **Four edits on page 1** — Select **Next change** three times from the first edit. The counter advances to **4 of 20** while both previews stay on page 1. The revised text adds “business”, removes “existing”, changes “four” to “two” and replaces “first” with “original”.
@@ -35,13 +41,18 @@ Encrypted documents and files without selectable text are rejected. Image-only r
 
 ## Run with Docker Compose
 
-With Docker Desktop running, stop any local servers occupying ports 5173 and 8000. From the repository root, run
+Start Docker Desktop or run `colima start` if you use Colima on macOS. Stop any other development servers using ports 5173 and 8000. From the repository root, run
 
 ```sh
-docker compose up --build
+docker compose up --build --wait
+docker compose ps
 ```
 
-Open [the comparison viewer](http://127.0.0.1:5173). The frontend starts after the backend health check passes. Both host ports are bound to loopback. Stop the services with `docker compose down` from the repository root. Rebuild after changing code. This configuration runs a development server for local use.
+Open [the comparison viewer](http://127.0.0.1:5173). Both services should report `healthy`. The frontend checks the backend through the same proxy the browser uses. Both published ports are bound to localhost. This is a local development setup.
+
+To check the upload flow, choose `sample-documents/original.pdf` and `sample-documents/revised.pdf`, then select **Compare PDFs**. The result should show one change from “monthly” to “weekly”.
+
+Run `docker compose logs --tail 50` to diagnose startup problems. After editing code, rerun the build command above. Run `docker compose down` to remove this project's containers and network. If you use Colima and have no other containers running, `colima stop` also frees the VM's memory.
 
 ## Run without Docker
 
@@ -71,6 +82,7 @@ Open [the local preview](http://127.0.0.1:5173). Vite forwards API requests to p
 
 ```sh
 .venv/bin/python -m pytest -q
+node --test tests/scroll.test.mjs
 npm run build --prefix frontend
 ```
 
@@ -78,4 +90,4 @@ To regenerate the bundled samples, run `.venv/bin/python sample-documents/handbo
 
 ## Next milestone
 
-Add synchronized scrolling and DOCX conversion. OCR and formatting comparison remain outside the current scope.
+Add DOCX conversion. OCR and formatting comparison remain outside the current scope.

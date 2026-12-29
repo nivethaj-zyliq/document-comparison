@@ -64,6 +64,7 @@ def compare(original, revised, page_limit=MAX_PAGES):
     a_count, a = extract(original, "Original", page_limit)
     b_count, b = extract(revised, "Revised", page_limit)
     changes = []
+    anchors = {}
 
     # Match words across the whole document, ignoring line and page breaks.
     def tokens(words):
@@ -99,5 +100,18 @@ def compare(original, revised, page_limit=MAX_PAGES):
                     "revised": new,
                 }
             )
+        # One pair per matching line, without sending unchanged words to the UI.
+        for offset in range(length):
+            left, right = a[start + offset], b[other + offset]
+            key = f"{left['page']}:{right['page']}"
+            points = anchors.setdefault(key, [])
+            x = round(left["y"] + left["height"] / 2, 5)
+            y = round(right["y"] + right["height"] / 2, 5)
+            if not points or (x > points[-1][0] + 0.003 and y > points[-1][1] + 0.003):
+                points.append([x, y])
         i, j = start + length, other + length
-    return {"pages": {"original": a_count, "revised": b_count}, "changes": changes}
+    return {
+        "pages": {"original": a_count, "revised": b_count},
+        "changes": changes,
+        "anchors": anchors,
+    }

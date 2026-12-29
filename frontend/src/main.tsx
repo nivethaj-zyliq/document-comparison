@@ -6,6 +6,7 @@ import {
   type PDFDocumentProxy,
 } from 'pdfjs-dist'
 import worker from 'pdfjs-dist/build/pdf.worker.min.mjs?url'
+import { mirror, place, type Point } from './scroll'
 import s from './view.module.css'
 
 GlobalWorkerOptions.workerSrc = worker
@@ -25,7 +26,11 @@ type Change = Pair<Word[]> & {
   type: 'added' | 'removed' | 'modified'
   pages: Pair<number>
 }
-type Result = { pages: Pair<number>; changes: Change[] }
+type Result = {
+  anchors?: Record<string, Point[]>
+  pages: Pair<number>
+  changes: Change[]
+}
 type Review = Result & { key?: number; files?: Pair<File> }
 type Limits = { maxBytes: number; maxPages: number }
 let reviewId = 0
@@ -36,7 +41,11 @@ function Preview({
   page,
   active,
   zoom,
+  paneRef,
+  onScroll,
 }: {
+  paneRef: React.RefObject<HTMLDivElement | null>
+  onScroll: () => void
   side: Side
   review: Review
   page: number
@@ -113,10 +122,11 @@ function Preview({
     const y =
       focus?.offsetTop ??
       (counterpart?.y ?? 0) * (paper.current?.clientHeight ?? 0)
-    container.scrollTop = y - container.clientHeight / 2
-    container.scrollLeft = focus
-      ? focus.offsetLeft - container.clientWidth / 2
-      : 0
+    place(
+      container,
+      y - container.clientHeight / 2,
+      focus ? focus.offsetLeft - container.clientWidth / 2 : 0,
+    )
   }, [active, rendered, zoom])
 
   const missing = page > review.pages[side]
@@ -131,7 +141,15 @@ function Preview({
           {name}
         </a>
       </header>
-      <div className={s.scroll}>
+      <div
+        className={s.scroll}
+        ref={paneRef}
+        onScroll={onScroll}
+        role="region"
+        aria-label={side + ' document'}
+        tabIndex={0}
+        data-ready={rendered === page && !missing && !failed}
+      >
         {missing ? (
           <p>No corresponding page</p>
         ) : failed ? (
@@ -178,6 +196,24 @@ function Viewer({ review }: { review: Review }) {
   const active = changes[selected]
   const shown = active?.pages ?? { original: manual, revised: manual }
   const page = active ? Math.max(...Object.values(shown)) : manual
+  const [linked, setLinked] = useState(true)
+  const panes = {
+    original: useRef<HTMLDivElement>(null),
+    revised: useRef<HTMLDivElement>(null),
+  }
+  const lastSide = useRef<Side>('original')
+  const points = review.anchors?.[shown.original + ':' + shown.revised] ?? []
+  function sync(side: Side, force = false) {
+    const from = panes[side].current
+    const to = panes[side === 'original' ? 'revised' : 'original'].current
+    if (from?.dataset.ready !== 'true' || to?.dataset.ready !== 'true') return
+    if (!linked && !force) {
+      lastSide.current = side
+      return
+    }
+    if (mirror(from, to, points, side === 'revised', force))
+      lastSide.current = side
+  }
   const count = Math.max(...Object.values(pages))
   const anchor = (c: Change) => Math.max(c.pages.original, c.pages.revised)
   function jump(n: number) {
@@ -236,6 +272,17 @@ function Viewer({ review }: { review: Review }) {
             Next change
           </button>
         </div>
+        <label className={s.sync}>
+          <input
+            type="checkbox"
+            checked={linked}
+            onChange={(e) => {
+              setLinked(e.target.checked)
+              if (e.target.checked) sync(lastSide.current, true)
+            }}
+          />
+          Sync scrolling
+        </label>
         <div className={s.controls}>
           <button
             aria-label="Zoom out"
@@ -281,6 +328,8 @@ function Viewer({ review }: { review: Review }) {
           <Preview
             key={side}
             {...{ side, review, active, zoom }}
+            paneRef={panes[side]}
+            onScroll={() => sync(side)}
             page={shown[side]}
           />
         ))}

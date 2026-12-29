@@ -208,3 +208,23 @@ ins {
     padding: 18px 3vw;
   }
 }
+.sync {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  flex: none;
+  text-transform: none;
+  cursor: pointer;
+  font-size: 14px;
+}
+.sync input {
+  width: 17px;
+  height: 17px;
+  margin: 0;
+  accent-color: #116358;
+  cursor: pointer;
+}
+.scroll:focus-visible {
+  outline: 2px solid #17685f;
+  outline-offset: -2px;
+}
